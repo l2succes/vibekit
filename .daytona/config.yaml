@@ -1,0 +1,13 @@
+name: vibekit-claude
+image: 
+  build:
+    context: .
+    dockerfile: Dockerfile.daytona
+workspaceFolder: /workspace
+ports:
+  - 3000:3000
+  - 8000:8000
+  - 8080:8080
+env:
+  - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+  - CLAUDE_CODE_OAUTH_TOKEN=${CLAUDE_CODE_OAUTH_TOKEN}

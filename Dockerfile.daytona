@@ -1,0 +1,44 @@
+# Daytona Dockerfile for VibeKit with Claude Code
+FROM ubuntu:22.04
+
+# Prevent interactive prompts during installation
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install essential tools
+RUN apt-get update && apt-get install -y \
+    curl \
+    git \
+    ripgrep \
+    wget \
+    build-essential \
+    python3 \
+    python3-pip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Node.js 24.x
+RUN curl -sL https://deb.nodesource.com/setup_24.x | bash - && \
+    apt-get install -y nodejs
+
+# Verify installations
+RUN node -v && npm -v && git --version
+
+# Install Claude Code using the correct package
+RUN npm install -g @anthropic-ai/claude-code
+
+# Also install using the official installer as backup
+RUN curl -fsSL https://claude.ai/install.sh | bash || true
+
+# Install VibeKit CLI
+RUN npm install -g vibekit@latest
+
+# Add Claude paths to PATH
+ENV PATH="/root/.claude/bin:/root/.local/bin:$PATH"
+
+# Set working directory
+WORKDIR /workspace
+
+# Expose common ports
+EXPOSE 3000 8000 8080
+
+# Keep container running
+CMD ["tail", "-f", "/dev/null"]

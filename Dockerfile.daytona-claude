@@ -1,0 +1,32 @@
+# Claude Code Dockerfile for Daytona
+# Based on the VibeKit documentation
+
+# Use Ubuntu 22.04 as the base image
+FROM ubuntu:22.04
+
+# Install curl and git, update package list
+RUN apt-get update && apt-get install -y curl git ripgrep
+
+# Install Node.js 24.x
+RUN curl -sL https://deb.nodesource.com/setup_24.x | bash - && apt-get install -y nodejs
+
+# Confirm installations
+RUN node -v && npm -v && git --version
+
+# Install Claude Code globally (fixed typo from docs)
+RUN npm install -g @anthropic-ai/claude-code
+
+# Also install using the official installer as backup
+RUN curl -fsSL https://claude.ai/install.sh | bash || true
+
+# Add Claude paths to PATH
+ENV PATH="/root/.claude/bin:/root/.local/bin:$PATH"
+
+# Set working directory
+WORKDIR /workspace
+
+# Expose common ports for development
+EXPOSE 3000 8000 8080
+
+# Keep container running
+CMD ["tail", "-f", "/dev/null"]
